@@ -1,0 +1,6 @@
+{
+  "name": "수업용 두더지 게임",
+  "description": "교실 환경에서 단어 학습을 위해 활용할 수 있는 반응형 교육용 두더지 게임입니다. 클릭해야 할 단어와 클릭하지 않아야 할 단어를 입력하여 흥미로운 매칭 게임을 플레이할 수 있으며, 타이머, 점수판, 사운드 효과 및 교사용 커스텀 셋업 기능을 포함합니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

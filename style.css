@@ -1,0 +1,385 @@
+/* 
+  수업용 두더지 게임 - style.css (Immersive UI 다크 테마 에디션)
+  메탈릭 다크 블루, 네온 에메랄드, 일렉트릭 로즈 테마로 리텍스쳐
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Jua&family=Gamja+Flower&display=swap');
+
+:root {
+  --primary: #10b981;
+  --primary-dark: #059669;
+  --primary-neon: #34d399;
+  --danger: #f43f5e;
+  --danger-dark: #e11d48;
+  --danger-neon: #fb7185;
+  --hud-bg: #1e293b;
+  --hud-border: #334155;
+  --space-dark: #0f172a;
+}
+
+/* 폰트 및 기본 다크 스크롤 바 */
+body {
+  font-family: 'Gothic A1', sans-serif;
+  overflow-x: hidden;
+  background-color: var(--space-dark);
+  color: #f1f5f9;
+}
+
+/* 스크롤바 커스텀 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.font-jua {
+  font-family: 'Jua', sans-serif;
+}
+
+.font-chalk {
+  font-family: 'Gamja Flower', cursive;
+}
+
+/* HUD 보드 스타일 (구 칠판 테마 대체) */
+.chalkboard {
+  background-color: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  box-shadow: 
+    0 15px 30px -10px rgba(0, 0, 0, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  background-image: 
+    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 0% 100%, rgba(244, 63, 94, 0.08) 0%, transparent 40%);
+}
+
+/* 두더지 구멍 3D 원근법 스타일링 - 미래형 웜홀 게이트 컨셉 */
+.hole-container {
+  perspective: 1200px;
+}
+
+.mole-hole {
+  position: relative;
+  width: 100%;
+  padding-bottom: 80%; /* 타원 느낌 */
+  background: radial-gradient(ellipse at center, #020617 30%, #0f172a 75%, #1e293b 100%);
+  border-radius: 50%;
+  border: 4px solid #1e293b;
+  box-shadow: 
+    inset 0 10px 25px rgba(0, 0, 0, 0.95),
+    0 6px 12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  transition: border-color 0.3s ease;
+}
+
+/* 마우스나 두더지가 튀어나왔을 때 포탈 링 조명 감각 */
+.mole-hole:has(.mole.up) {
+  border-color: #38bdf8;
+  box-shadow: 
+    inset 0 10px 25px rgba(0, 0, 0, 0.95),
+    0 0 15px rgba(56, 189, 248, 0.3);
+}
+
+.mole-hole:has(.mole-dangerous.up) {
+  border-color: #f43f5e;
+  box-shadow: 
+    inset 0 10px 25px rgba(0, 0, 0, 0.95),
+    0 0 15px rgba(244, 63, 94, 0.35);
+}
+
+/* 흙/잔디 데코레이션은 미래지향적 가이드라인 링으로 대체 */
+.grass-rim {
+  position: absolute;
+  bottom: 0px;
+  left: 0;
+  right: 0;
+  height: 12%;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.4));
+  border-top: 1px solid rgba(56, 189, 248, 0.4);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.mole-dangerous .grass-rim {
+  border-top-color: rgba(244, 63, 94, 0.4);
+}
+
+/* 두더지 개체 */
+.mole {
+  position: absolute;
+  width: 74%;
+  height: 85%;
+  left: 13%;
+  bottom: -100%; /* 초기 상태: 화면 아래에 숨김 */
+  transition: bottom 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+  z-index: 3;
+  cursor: pointer;
+}
+
+/* 활성화 상태 */
+.mole.up {
+  bottom: 8%;
+}
+
+/* 두더지가 뿅 맞았을 때의 회전/스케일 변경 */
+.mole.hit {
+  transform: scale(0.85) rotate(12deg);
+  pointer-events: none;
+}
+
+/* 두더지 캐릭터 드로잉 (고급 안드로이드 멧돼지/로봇 갈색 가죽 테두리 스타일) */
+.mole-body {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #78350f 30%, #451a03 90%);
+  border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+  position: relative;
+  box-shadow: 
+    0 8px 16px rgba(0,0,0,0.5),
+    inset 0 2px 4px rgba(255,255,255,0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 15%;
+  border: 3.5px solid #1e293b;
+}
+
+/* 두더지 얼굴 요소들 */
+.mole-eye-left, .mole-eye-right {
+  width: 12%;
+  height: 16%;
+  background-color: #0f172a;
+  border-radius: 50%;
+  position: absolute;
+  top: 25%;
+  animation: mole-blink 4s infinite;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.mole-eye-left { left: 30%; }
+.mole-eye-right { right: 30%; }
+
+.mole-eye-sparkle {
+  width: 5px;
+  height: 5px;
+  background-color: #38bdf8; /* 푸른 눈빛 */
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 0 4px #38bdf8;
+}
+
+.mole-nose {
+  width: 18%;
+  height: 12%;
+  background-color: #fb7185;
+  border-radius: 40%;
+  position: absolute;
+  top: 38%;
+  box-shadow: 
+    inset 0 2px 4px rgba(255,255,255,0.4),
+    0 0 6px rgba(251, 113, 133, 0.4);
+}
+
+.mole-mouth {
+  width: 24%;
+  height: 10%;
+  border-bottom: 3.5px solid #0f172a;
+  border-radius: 0 0 50% 50%;
+  position: absolute;
+  top: 48%;
+}
+
+.mole-cheeks {
+  width: 12%;
+  height: 8%;
+  background-color: #fb7185;
+  opacity: 0.7;
+  border-radius: 50%;
+  position: absolute;
+  top: 40%;
+}
+.mole-cheek-left { left: 18%; }
+.mole-cheek-right { right: 18%; }
+
+/* 표정 세팅 - 위험 요소 (강렬한 일렉트로-붉은색) */
+.mole-dangerous .mole-body {
+  background: radial-gradient(circle at 50% 30%, #ef4444 20%, #7f1d1d 95%);
+  border-color: #450a0a;
+}
+.mole-dangerous .mole-eye-sparkle {
+  background-color: #ef4444;
+  box-shadow: 0 0 6px #f43f5e;
+}
+
+.mole-dangerous .mole-eyebrows {
+  width: 60%;
+  height: 15px;
+  position: absolute;
+  top: 15%;
+  z-index: 10;
+}
+.mole-dangerous .mole-eyebrows::before,
+.mole-dangerous .mole-eyebrows::after {
+  content: "";
+  position: absolute;
+  width: 40%;
+  height: 5px;
+  background-color: #1e1b4b;
+  border-radius: 2px;
+}
+.mole-dangerous .mole-eyebrows::before {
+  left: 4%;
+  transform: rotate(22deg);
+}
+.mole-dangerous .mole-eyebrows::after {
+  right: 4%;
+  transform: rotate(-22deg);
+}
+
+/* 두더지가 팻말을 들고 있는 디자인 - 사이버 디지털 전광판 스타일 */
+.mole-sign {
+  position: absolute;
+  bottom: 0%;
+  background-color: #0f172a;
+  border: 1.5px solid #0284c7;
+  color: #38bdf8;
+  font-weight: 900;
+  border-radius: 8px;
+  padding: 5px 10px;
+  min-width: 90%;
+  max-width: 96%;
+  box-shadow: 
+    0 4px 12px rgba(0,0,0,0.4),
+    0 0 8px rgba(56, 189, 248, 0.2);
+  font-size: 0.85rem;
+  letter-spacing: -0.025em;
+  text-shadow: 0 0 2px rgba(56, 189, 248, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(32%);
+  transition: all 0.2s ease;
+}
+
+/* 위험 전광판 */
+.mole-dangerous .mole-sign {
+  background-color: #0f172a;
+  border-color: #f43f5e;
+  color: #fb7185;
+  text-shadow: 0 0 2px rgba(251, 113, 133, 0.6);
+  box-shadow: 
+    0 4px 12px rgba(0,0,0,0.4),
+    0 0 8px rgba(244, 63, 94, 0.25);
+}
+
+/* 뿅망치 타격 효과 */
+.hit-effect {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+  transform: translate(-50%, -50%) scale(1);
+  animation: hit-zoom-fade 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* 둥실 떠오르는 포인트 텍스트 */
+.floating-point {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Jua', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 950;
+  z-index: 90;
+  animation: float-up-fade 0.8s ease-out forwards;
+}
+
+/* 애니메이션 목록 */
+@keyframes mole-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes hit-zoom-fade {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-15deg); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 0; }
+}
+
+@keyframes float-up-fade {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-70px); opacity: 0; }
+}
+
+/* 칠판에 적힌 것 같은 글씨 테마 효과 */
+.chalk-text-green {
+  color: #34d399;
+  text-shadow: 0 0 2px rgba(52,211,153,0.5), 0 0 8px rgba(52,211,153,0.25);
+}
+
+.chalk-text-red {
+  color: #fca5a5;
+  text-shadow: 0 0 2px rgba(252,165,165,0.5), 0 0 8px rgba(252,165,165,0.2);
+}
+
+.chalk-text-white {
+  color: #f8fafc;
+  text-shadow: 0 0 2px rgba(248,250,252,0.5), 0 0 8px rgba(248,250,252,0.25);
+}
+
+/* 콤보 카운터 애니메이션 */
+.combo-active {
+  animation: combo-bump 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes combo-bump {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.35) rotate(-5deg); }
+}
+
+/* 파티클 효과 */
+.game-particle {
+  position: absolute;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: particle-explosion 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  z-index: 95;
+}
+
+@keyframes particle-explosion {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+}
+
+/* 전체 화면 어두운 오버레이 */
+.screen-transition {
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+/* 교사용 템플릿 카드 디자인 - 다크 네온화 */
+.template-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: rgba(30, 41, 59, 0.4);
+  border-color: rgba(51, 65, 85, 0.5);
+}
+.template-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.5);
+  background-color: rgba(16, 185, 129, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+}

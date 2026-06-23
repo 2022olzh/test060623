@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Whacker | 교실용 단어 학습 두더지 🎯</title>
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- 스타일시트 연동 -->
+  <link rel="stylesheet" href="style.css">
+  
+  <script>
+    // 태블릿/모바일 및 다양한 스크린 대응을 위한 Tailwind 설정
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              750: '#1e293b',
+              850: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#0f172a] text-slate-100 min-h-screen selection:bg-emerald-500/30 overflow-x-hidden">
+
+  <!-- 메인 게임 컨테이너 -->
+  <div id="game-container" class="max-w-6xl mx-auto px-4 py-6 md:py-10 flex flex-col min-h-screen relative">
+    
+    <!-- 최상단 헤더 (교실 로고/배너) -->
+    <header class="text-center mb-6 flex flex-col items-center select-none animate-[fadeIn_0.5s_ease-out]">
+      <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-5 py-2.5 rounded-full shadow-md mb-2">
+        <span class="flex h-3 w-3 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+        </span>
+        <span class="text-[10px] font-bold tracking-widest text-emerald-400 uppercase font-mono">Word Whacker : Immersive Learning</span>
+      </div>
+      <h1 class="text-3xl md:text-5xl font-extrabold font-jua text-white tracking-tight flex items-center justify-center gap-2">
+        <span>🔨</span> <span class="bg-gradient-to-r from-emerald-400 via-sky-400 to-teal-500 bg-clip-text text-transparent">단어 격파 두더지</span> <span>🐹</span>
+      </h1>
+      <p class="text-xs md:text-sm text-slate-400 mt-1.5 uppercase tracking-wider">선생님이 직접 설계하는 단어장 두더지 매칭 배틀그라운드!</p>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 1. 시작 및 교사용 설정 화면 (SETTING SCREEN) -->
+    <!-- ========================================== -->
+    <main id="screen-setting" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- 왼쪽: 템플릿 프리셋 퀵셀렉트 (5열) -->
+      <section class="lg:col-span-5 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl shadow-2xl border border-slate-800 flex flex-col gap-4">
+        <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2 uppercase tracking-wide">
+          <i data-lucide="sparkles" class="text-emerald-400 w-5 h-5"></i>
+          <span>학습 템플릿 퀵 셀렉터</span>
+        </h2>
+        <p class="text-xs text-slate-400 -mt-2">수업 목적에 맞는 템플릿을 누르면 하단 단어 목록이 자동 세팅됩니다.</p>
+        
+        <div class="grid grid-cols-1 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+          <!-- 템플릿 1 -->
+          <button type="button" onclick="loadTemplate('grammar')" class="template-card text-left p-3.5 rounded-xl border border-slate-800 text-slate-300 flex flex-col gap-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-emerald-400">국어 맞춤법 다지기</span>
+              <span class="px-2.5 py-0.5 text-[10px] font-extrabold bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 rounded-full">KOREAN</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5"><b class="text-emerald-400 font-bold text-[11px]">[O]</b> 올바른 표기법 vs <b class="text-rose-400 font-bold text-[11px]">[X]</b> 잘못된 표기법</p>
+          </button>
+          
+          <!-- 템플릿 2 -->
+          <button type="button" onclick="loadTemplate('english')" class="template-card text-left p-3.5 rounded-xl border border-slate-800 text-slate-300 flex flex-col gap-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-sky-400">영어 품사 연습 (동사 vs 명사)</span>
+              <span class="px-2.5 py-0.5 text-[10px] font-extrabold bg-sky-950/80 text-sky-400 border border-sky-800/60 rounded-full">ENGLISH</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5"><b class="text-emerald-400 font-bold text-[11px]">[O]</b> 동사(Verb) vs <b class="text-rose-400 font-bold text-[11px]">[X]</b> 명사(Noun)</p>
+          </button>
+
+          <!-- 템플릿 3 -->
+          <button type="button" onclick="loadTemplate('math')" class="template-card text-left p-3.5 rounded-xl border border-slate-800 text-slate-300 flex flex-col gap-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-amber-400">수학 수 연산 구분</span>
+              <span class="px-2.5 py-0.5 text-[10px] font-extrabold bg-amber-950/80 text-amber-400 border border-amber-800/60 rounded-full">MATH</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5"><b class="text-emerald-400 font-bold text-[11px]">[O]</b> 홀수(Odd) vs <b class="text-rose-400 font-bold text-[11px]">[X]</b> 짝수(Even)</p>
+          </button>
+
+          <!-- 템플릿 4 -->
+          <button type="button" onclick="loadTemplate('history')" class="template-card text-left p-3.5 rounded-xl border border-slate-800 text-slate-300 flex flex-col gap-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-violet-400">역사 시대별 국왕 구분</span>
+              <span class="px-2.5 py-0.5 text-[10px] font-extrabold bg-violet-950/80 text-violet-400 border border-violet-800/60 rounded-full">HISTORY</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5"><b class="text-emerald-400 font-bold text-[11px]">[O]</b> 조선 시대 왕 vs <b class="text-rose-400 font-bold text-[11px]">[X]</b> 고려 시대 왕</p>
+          </button>
+
+          <!-- 템플릿 5 -->
+          <button type="button" onclick="loadTemplate('fruit')" class="template-card text-left p-3.5 rounded-xl border border-slate-800 text-slate-300 flex flex-col gap-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-fuchsia-400">과일 및 아채 구분</span>
+              <span class="px-2.5 py-0.5 text-[10px] font-extrabold bg-fuchsia-950/80 text-fuchsia-400 border border-fuchsia-800/60 rounded-full">SCIENCE</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5"><b class="text-emerald-400 font-bold text-[11px]">[O]</b> 과일류 vs <b class="text-rose-400 font-bold text-[11px]">[X]</b> 채소 및 다른 식품</p>
+          </button>
+        </div>
+
+        <!-- 팁 메시지 박스 -->
+        <div class="bg-slate-950/60 border border-slate-800 p-3.5 rounded-xl flex items-start gap-2.5">
+          <i data-lucide="info" class="text-amber-400 w-4.5 h-4.5 mt-0.5 flex-shrink-0"></i>
+          <span class="text-xs text-slate-400 leading-relaxed">
+            <b>체험 팁:</b> 템플릿을 선택하거나, 오른쪽 설정창에서 선생님이 원하는 임의의 맞춤형 단어를 쉼표(,)로 구분해 자유롭게 추가할 수 있어 매 수업마다 독창적인 연계 퀴즈가 가능합니다!
+          </span>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 대화형 설정 폼 (7열) -->
+      <section class="lg:col-span-7 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl shadow-2xl border border-slate-800 flex flex-col gap-6">
+        <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2 border-b pb-3 border-slate-800 uppercase tracking-wide">
+          <i data-lucide="settings" class="text-emerald-400 w-5 h-5"></i>
+          <span>수업 맞춤 매개변수 설정</span>
+        </h2>
+
+        <form id="setup-form" onsubmit="handleStartGame(event)" class="space-y-4">
+          <!-- 기입란 1 -->
+          <div>
+            <label class="block text-sm font-bold text-emerald-400 mb-1.5 flex items-center gap-1.5">
+              <span class="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-950 text-emerald-400 text-xs text-center leading-5 font-mono border border-emerald-800/40">O</span>
+              <span>수행 대상: 클릭해야 할 올바른 단어들</span>
+            </label>
+            <textarea id="words-safe" required rows="2"
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-sm placeholder-slate-600 resize-none transition-all"
+              placeholder="예: 단풍나무, 민들레, 소나무, 은행나무 (쉼표로 구분)"></textarea>
+            <p class="text-[10px] text-slate-500 mt-1">여기에 적힌 단어가 포함된 두더지를 클릭하면 <b class="text-emerald-400">+10점</b>을 받습니다.</p>
+          </div>
+
+          <!-- 기입란 2 -->
+          <div>
+            <label class="block text-sm font-bold text-rose-400 mb-1.5 flex items-center gap-1.5">
+              <span class="flex items-center justify-center w-5 h-5 rounded-full bg-rose-950 text-rose-400 text-xs text-center leading-5 font-mono border border-rose-800/40">X</span>
+              <span>피해야 할 대상: 클릭하면 안 되거나 오답인 단어들</span>
+            </label>
+            <textarea id="words-danger" required rows="2"
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500 text-sm placeholder-slate-600 resize-none transition-all"
+              placeholder="예: 무쇠, 벽돌, 시멘트, 플라스틱 (쉼표로 구분)"></textarea>
+            <p class="text-[10px] text-slate-500 mt-1">여기에 적힌 단어가 포함된 두더지를 클릭하면 <b class="text-rose-400">-10점</b>이 되고 감점 처리됩니다.</p>
+          </div>
+
+          <!-- 설정 행 1: 시간 및 난이도 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="hourglass" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>체험 제한 시간</span>
+              </label>
+              <select id="setting-time" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl outline-none text-slate-100 focus:ring-1 focus:ring-emerald-500">
+                <option value="30">30초 (스피드런)</option>
+                <option value="45" selected>45초 (추천 표준)</option>
+                <option value="60">60초 (충분하게)</option>
+                <option value="90">90초 (집중 학습)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="sliders" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>게임 난이도 (스피드)</span>
+              </label>
+              <select id="setting-speed" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl outline-none text-slate-100 focus:ring-1 focus:ring-emerald-500">
+                <option value="easy">쉬움 (여유롭게 매칭)</option>
+                <option value="normal" selected>보통 (일반 두더지)</option>
+                <option value="hard">어려움 (번개처럼 빠르게!)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 설정 행 2: 격자 구멍 및 목숨 모드 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>격자 크기 (구멍 수)</span>
+              </label>
+              <select id="setting-grid" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl outline-none text-slate-100 focus:ring-1 focus:ring-emerald-500">
+                <option value="6">2 x 3 격자 (6 구멍)</option>
+                <option value="9" selected>3 x 3 격자 (9 구멍)</option>
+                <option value="12">3 x 4 격자 (12 구멍)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span>체력 및 하트 규칙</span>
+              </label>
+              <select id="setting-hearts" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl outline-none text-slate-100 focus:ring-1 focus:ring-emerald-500">
+                <option value="infinite" selected>무제한 하트 (연습용)</option>
+                <option value="5">하트 오각 (5회 오답시 종료)</option>
+                <option value="3">하트 삼각 (3회 오답시 삼진아웃)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>웹 사운드 활성화</span>
+              </label>
+              <select id="setting-sound" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-800 rounded-xl outline-none text-slate-100 focus:ring-1 focus:ring-emerald-500">
+                <option value="on" selected>켜기 (디지털 사운드)</option>
+                <option value="off">끄기 (사운드 무음)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 로컬 저장을 포함한 실행 개시 버튼 -->
+          <div class="pt-2">
+            <button type="submit" id="btn-start"
+              class="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black font-jua py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/10 hover:shadow-emerald-555/20 transform hover:-translate-y-0.5 active:translate-y-0 transition-all text-xl cursor-pointer flex items-center justify-center gap-2">
+              <i data-lucide="play" class="fill-slate-950 w-6 h-6"></i>
+              <span>단어 맞춤형 격파 매치 시작!</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. 게임 실행 전투 전장 화면 (BATTLE SCREEN) -->
+    <!-- ========================================== -->
+    <main id="screen-game" class="hidden flex-1 flex flex-col gap-5 select-none relative">
+      
+      <!-- 상단 상황 대쉬보드 (CHALKBOARD -> HUD 스타일로 디자인 통합) -->
+      <section class="chalkboard p-5 md:p-6 rounded-2xl border border-slate-700/60 flex flex-col md:flex-row gap-4 justify-between items-center z-10">
+        
+        <!-- 왼쪽: 점수, 하트, 콤보 정보 -->
+        <div class="flex flex-wrap gap-4 items-center justify-center md:justify-start">
+          <!-- 점수판 -->
+          <div class="flex items-center gap-3 bg-slate-950 border border-emerald-500/30 px-5 py-2.5 rounded-xl">
+            <span class="text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider font-mono">My Score</span>
+            <span id="game-score" class="text-3xl font-jua text-white min-w-[60px] text-center tracking-tight">0</span>
+          </div>
+
+          <!-- 콤보 -->
+          <div id="combo-badge" class="hidden flex items-center gap-1.5 bg-gradient-to-r from-amber-600 to-red-600 border border-amber-500/30 px-3.5 py-2.5 rounded-xl text-yellow-50 shadow-md">
+            <i data-lucide="flame" class="w-4 h-4 text-white fill-white animate-bounce"></i>
+            <span id="combo-text" class="text-xs font-black tracking-wider">0 COMBO!</span>
+          </div>
+
+          <!-- 하트 목록 (특정 모드에서만 활성화) -->
+          <div id="heart-container" class="hidden flex items-center gap-2 bg-slate-950 px-4 py-2.5 rounded-xl border border-rose-500/30">
+            <span class="text-[10px] text-rose-400 font-extrabold uppercase tracking-wider font-mono">HP</span>
+            <div id="heart-icons" class="flex gap-1">
+              <!-- JS에서 하트 생성 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 중앙: 미션 가이드 보드 -->
+        <div class="text-center bg-slate-950 border border-dashed border-slate-800 px-5 py-2.5 rounded-xl max-w-full md:max-w-md">
+          <div class="text-[10px] text-emerald-400 font-bold mb-1 flex items-center justify-center gap-1 uppercase tracking-wider">
+            <i data-lucide="target" class="w-3.5 h-3.5"></i>
+            <span>미션 타겟 스크립트</span>
+          </div>
+          <div class="text-slate-100 text-xs md:text-sm leading-relaxed whitespace-nowrap overflow-hidden text-ellipsis">
+            <span class="font-bold text-emerald-400">🎯 잡기 (+10):</span> 
+            <span id="guide-safewords" class="italic text-slate-300">...</span>
+          </div>
+          <div class="text-slate-100 text-xs md:text-sm leading-relaxed mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <span class="font-bold text-rose-400">⚠️ 피하기 (-10):</span> 
+            <span id="guide-dangerwords" class="italic text-slate-300">...</span>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 시간 게이지 및 정지 버튼 -->
+        <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+          <div class="flex-1 md:flex-none flex items-center gap-2">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-mono">Time</span>
+            <div class="w-32 bg-slate-950 rounded-full h-4 overflow-hidden border border-slate-800 shadow-inner relative flex items-center">
+              <div id="progress-time-bar" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full w-full transition-all duration-200"></div>
+              <span id="progress-time-label" class="absolute w-full text-center text-[9px] font-extrabold text-white">30s</span>
+            </div>
+          </div>
+
+          <!-- 제어 버튼들 -->
+          <div class="flex gap-1.5">
+            <button onclick="handlePauseGame()" id="btn-pause" title="일시정지" class="p-2.5 bg-slate-950 border border-slate-800 text-slate-300 rounded-xl hover:bg-slate-900 hover:text-white transition-colors cursor-pointer">
+              <i id="pause-icon" data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button onclick="handleQuitWarning()" title="포기하고 설정으로" class="p-2.5 bg-rose-950/40 border border-rose-900/30 text-rose-300 rounded-xl hover:bg-rose-900/60 transition-colors cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 실제 두더지 구멍들이 들어갈 보드 파트 (구멍 격자는 JS에서 동적 크기 조절) -->
+      <section id="battle-field" class="flex-1 bg-slate-900/40 border border-slate-800/80 p-6 md:p-8 rounded-3xl min-h-[350px] md:min-h-[480px] flex items-center justify-center relative">
+        <div id="moles-grid" class="grid w-full gap-4 md:gap-6 max-w-4xl mx-auto">
+          <!-- JS를 사용하여 설정값대로 구멍들을 렌더링 -->
+        </div>
+
+        <!-- 준비 카운트다운 오버레이 -->
+        <div id="overlay-countdown" class="absolute inset-0 bg-slate-950/90 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center z-50 transition-opacity">
+          <div class="text-center animate-[pulse_1s_infinite]">
+            <span id="countdown-text" class="text-8xl md:text-9xl font-black text-emerald-400 font-jua drop-shadow-[0_4px_12px_rgba(16,185,129,0.3)]">3</span>
+            <p id="countdown-sub" class="text-slate-400 mt-4 text-xs font-semibold tracking-wider uppercase font-mono">Word Whacker Arena Preparing...</p>
+          </div>
+        </div>
+
+        <!-- 일시정지 오버레이 -->
+        <div id="overlay-pause" class="absolute inset-0 bg-slate-950/95 backdrop-blur-sm rounded-3xl hidden flex-col items-center justify-center z-45">
+          <div class="text-center max-w-xs bg-slate-900 p-6 rounded-2xl shadow-2xl border border-slate-800 animate-[fadeIn_0.2s_ease-out]">
+            <i data-lucide="pause-circle" class="w-12 h-12 text-emerald-400 mx-auto animate-bounce mb-3"></i>
+            <h3 class="text-lg font-bold text-white font-jua">세션 대기중</h3>
+            <p class="text-xs text-slate-400 mt-1 pb-4 border-b border-slate-850">학습 보강 및 지도를 위해 일시 중지되었습니다.</p>
+            <div class="flex gap-2 mt-4">
+              <button onclick="handlePauseGame()" class="flex-1 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg text-xs transition-colors cursor-pointer">계속하기</button>
+              <button onclick="handleQuitConfirm()" class="px-4 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-lg text-xs transition-colors cursor-pointer">강제종료</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 하단 인게임 팁 -->
+      <footer class="text-center py-2 text-slate-500 text-xs tracking-wider uppercase font-mono select-none">
+        Whack the correct targets. Touchscreen tap and Mouse click supported.
+      </footer>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 3. 게임 종료 결과 및 기록 화면 (RESULT SCREEN) -->
+    <!-- ========================================== -->
+    <main id="screen-result" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch select-none">
+      
+      <!-- 왼쪽: 성적표 및 리뷰 보드 (7열) -->
+      <section class="lg:col-span-7 bg-slate-900/60 backdrop-blur-xl p-6 md:p-8 rounded-3xl shadow-2xl border border-slate-800 flex flex-col gap-6">
+        <div id="result-badge-board" class="text-center bg-slate-950/60 p-6 rounded-2xl border border-slate-800/80 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 text-9xl select-none opacity-[0.03]">🎓</div>
+          
+          <h2 class="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono">Mission Grade</h2>
+          <div id="result-grade" class="text-7xl font-black font-jua bg-gradient-to-b from-emerald-400 to-teal-500 bg-clip-text text-transparent my-3 animate-[pulse_1.5s_infinite]">A+</div>
+          
+          <p id="result-motivation" class="text-sm text-slate-300 font-semibold px-4">대단합니다! 최선을 다한 노력이 빛을 발했군요!</p>
+          
+          <!-- 스케일 요약 점수 -->
+          <div class="grid grid-cols-3 gap-3 mt-5 text-center">
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800/60 animate-[fadeIn_0.4s_ease-out]">
+              <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider font-mono">최종 점수</span>
+              <span id="summary-score" class="text-xl md:text-2xl font-jua text-emerald-400">0</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800/60 animate-[fadeIn_0.5s_ease-out]">
+              <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider font-mono">두더지 타격</span>
+              <span id="summary-moles" class="text-xl md:text-2xl font-jua text-slate-100">0회</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800/60 animate-[fadeIn_0.6s_ease-out]">
+              <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider font-mono">최대 콤보</span>
+              <span id="summary-combo" class="text-xl md:text-2xl font-jua text-amber-400">0회</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 피드백 단어 복습 리스트 -->
+        <div class="flex-1 flex flex-col gap-3">
+          <h3 class="text-xs font-bold text-slate-400 flex items-center justify-between uppercase tracking-wider font-mono">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i>
+              <span>정밀 피드백 분석</span>
+            </span>
+            <span class="text-[10px] text-slate-500">Review Board</span>
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+            <!-- 맞춘 단어 목록 -->
+            <div class="bg-slate-950/80 p-4 rounded-xl border border-emerald-500/10 flex flex-col h-[180px]">
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-400 border-b border-slate-800 pb-2 mb-2">
+                <span>정확하게 저격한 단어 칩</span>
+                <span id="count-hit-safe" class="bg-emerald-950 text-emerald-400 border border-emerald-800/60 px-2 py-0.5 rounded-full text-[10px] font-mono">0</span>
+              </div>
+              <div id="list-hit-safe" class="text-xs text-slate-300 leading-relaxed overflow-y-auto flex-1 flex flex-wrap gap-1.5 content-start">
+                <!-- 동적 칩 추가 -->
+              </div>
+            </div>
+
+            <!-- 놓쳤거나 잘못 누른 단어 목록 -->
+            <div class="bg-slate-950/80 p-4 rounded-xl border border-rose-500/10 flex flex-col h-[180px]">
+              <div class="flex items-center justify-between text-xs font-bold text-rose-400 border-b border-slate-800 pb-2 mb-2">
+                <span>오인 사격 및 방치 단어 칩</span>
+                <span id="count-hit-danger" class="bg-rose-950 text-rose-400 border border-rose-800/60 px-2 py-0.5 rounded-full text-[10px] font-mono">0</span>
+              </div>
+              <div id="list-hit-danger" class="text-xs text-slate-300 leading-relaxed overflow-y-auto flex-1 flex flex-wrap gap-1.5 content-start">
+                <!-- 동적 칩 추가 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 액션 버튼 그룹 -->
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button onclick="handleReSetup()" class="py-3.5 px-4 bg-slate-800 hover:bg-slate-750 text-slate-100 font-bold font-jua rounded-2xl transition-all cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300"></i>
+            <span>설정판으로</span>
+          </button>
+          <button onclick="handleRestart()" class="py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold font-jua rounded-2xl shadow-lg shadow-emerald-555/10 transition-all cursor-pointer flex items-center justify-center gap-1.5 select-none">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>동일 퀴즈 재출발</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 교실 랭킹 기록판 (5열) -->
+      <section class="lg:col-span-5 bg-slate-900/60 backdrop-blur-xl p-6 rounded-3xl shadow-2xl border border-slate-800 flex flex-col gap-4">
+        <h2 class="text-lg font-bold text-emerald-400 flex items-center gap-2 border-b pb-3 border-slate-800 uppercase tracking-wide">
+          <i data-lucide="trophy" class="text-amber-400 w-5 h-5"></i>
+          <span>실시간 학급 전광판</span>
+        </h2>
+
+        <!-- 이름 등록 입력 폼 (이름 제출 시 랭킹 실시간 업데이트) -->
+        <div id="rank-input-area" class="bg-slate-950 p-4 border border-slate-800 rounded-2xl flex flex-col gap-2.5">
+          <label class="block text-xs font-bold text-amber-400">
+            🥇 내 기록을 우주 전광판에 등록하세요!
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="player-name" maxlength="12"
+              class="flex-1 px-3 py-2 text-sm border border-slate-800 bg-slate-900 text-slate-100 rounded-xl outline-none focus:ring-1 focus:ring-amber-500"
+              placeholder="예: 홍길동, 3조 대표">
+            <button onclick="saveScoreToLeaderboard()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-jua rounded-xl text-sm transition-colors cursor-pointer flex items-center gap-1 select-none">
+              <span>등록</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 랭킹 목록 스크롤러 -->
+        <div class="flex-grow flex flex-col gap-2 overflow-hidden mt-1">
+          <div class="flex items-center justify-between text-[10px] text-slate-500 font-bold px-1 select-none uppercase tracking-wider font-mono">
+            <span>팀 / 도전자</span>
+            <span>최종 점수</span>
+          </div>
+
+          <div id="leaderboard-table" class="flex-grow overflow-y-auto pr-1 flex flex-col gap-2 min-h-[220px]">
+            <!-- JS에서 동적 추가 -->
+          </div>
+
+          <!-- 기록 초기화 버튼 -->
+          <div class="text-right pt-2 border-t border-slate-800/80 select-none">
+            <button onclick="clearLeaderboard()" class="text-[10px] text-slate-500 hover:text-rose-400 transition-colors flex items-center gap-1 ml-auto">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+              <span>랭킹 데이터 전체 포맷</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- 파티클 이펙트 상자 -->
+  <div id="particle-container" class="absolute pointer-events-none inset-0 z-[100] overflow-hidden"></div>
+
+  <!-- 스크립트 연결 -->
+  <script src="script.js" defer></script>
+</body>
+</html>
